@@ -7,6 +7,11 @@ function tab(id){
   if(id==='people')renderPeoplePanel();
 }
 function bindAppEvents(){
+  const file=$('snapshotFile'),status=$('fileImportStatus');
+  if(file&&status)file.addEventListener('change',()=>{const selected=file.files?.[0];status.textContent=selected?'已選取：'+selected.name+'（'+(selected.size/1048576).toFixed(1)+' MB），請按「匯入 Windows 班表」':'尚未選擇 ZIP 檔案'});
+  const importButton=document.getElementById('importSnapshotButton');
+  if(importButton)importButton.addEventListener('click',async()=>{status.textContent='已按下匯入，正在檢查檔案…';try{if(typeof importSnapshotFile!=='function')throw Error('匯入程式尚未載入，請重新開啟 APP');await importSnapshotFile()}catch(e){status.textContent='匯入失敗：'+(e.message||String(e));alert(status.textContent)}});
+
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
   $('stopCam').onclick=stopCameraScan;
   $('startCam').onclick=async()=>{

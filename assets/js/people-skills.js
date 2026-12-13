@@ -42,7 +42,7 @@ function renderSkillPeople(){
 
  const holiday=window.ROSTER_HOLIDAY_SKILLS||{};
  const counts=Object.fromEntries(SKILL_CATEGORY_ORDER.map(cat=>[cat==='週六'?Object.keys(holiday.saturday||{}).length:cat==='週日'?Object.keys(holiday.sunday||{}).length:tasks.filter(t=>skillCategory(t)===cat).length]));
- if(!counts[activeSkillCategory])activeSkillCategory=SKILL_CATEGORY_ORDER.find(cat=>counts[cat]>0)||'市';
+ if(!SKILL_CATEGORY_ORDER.includes(activeSkillCategory))activeSkillCategory='市';
  const visible=tasks.filter(t=>skillCategory(t)===activeSkillCategory);
  const nav=`<nav class="skill-side-tabs" aria-label="技能分類">${SKILL_CATEGORY_ORDER.map(cat=>`<button type="button" class="skill-side-tab ${cat===activeSkillCategory?'active':''}" data-skill-category="${cat}">${cat}</button>`).join('')}</nav>`;
  const list=(activeSkillCategory==='週六'||activeSkillCategory==='週日')?Object.entries(holiday[activeSkillCategory==='週六'?'saturday':'sunday']||{}).map(([task,people],ti)=>`<div class="skill-task-row"><label for="skillTask_${ti}">${esc(task)}</label><select id="skillTask_${ti}" aria-label="${esc(task)}人員名單"><option value="">${esc(task)}（${people.length} 人）</option>${people.map((name,i)=>`<option value="${esc(name)}">${i+1}. ${esc(name)}</option>`).join('')}</select></div>`).join(''):visible.map((task,ti)=>{
@@ -51,7 +51,7 @@ function renderSkillPeople(){
   return `<div class="skill-task-row"><label for="skillTask_${ti}">${esc(task)}</label><select id="skillTask_${ti}" aria-label="${esc(task)}人員名單"><option value="">${esc(task)}（${people.length} 人）</option>${opts}</select></div>`;
  }).join('');
  box.innerHTML=nav+`<div class="skill-category-content">${list||'<div class="skill-empty">此分類目前沒有技能項目</div>'}</div>`;
- box.querySelectorAll('[data-skill-category]').forEach(btn=>btn.addEventListener('click',()=>{activeSkillCategory=btn.dataset.skillCategory;renderSkillPeople()}));
+ box.querySelectorAll('[data-skill-category]').forEach(btn=>{btn.onclick=()=>{activeSkillCategory=btn.getAttribute('data-skill-category');renderSkillPeople()};});
 }
 function renderPeoplePanel(){
  const q=($('peopleSearch')?.value||'').trim().toLowerCase(),rows=employees().filter(x=>{const name=typeof x==='string'?x:(x.name||''),id=typeof x==='object'?(x.emp_id||''):'';return name.toLowerCase().includes(q)||String(id).toLowerCase().includes(q)});

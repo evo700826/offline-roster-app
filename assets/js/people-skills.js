@@ -40,7 +40,7 @@ function renderSkillPeople(){
  const box=$('skillTaskList');if(!box)return;
  const rows=normalizedSkillRows(),tasks=orderedSkillTasks();
 
- const holiday=window.ROSTER_HOLIDAY_SKILLS||{};
+ const holiday=data().holiday_skills||window.ROSTER_HOLIDAY_SKILLS||{};
  const counts=Object.fromEntries(SKILL_CATEGORY_ORDER.map(cat=>[cat==='週六'?Object.keys(holiday.saturday||{}).length:cat==='週日'?Object.keys(holiday.sunday||{}).length:tasks.filter(t=>skillCategory(t)===cat).length]));
  if(!SKILL_CATEGORY_ORDER.includes(activeSkillCategory))activeSkillCategory='市';
  const visible=tasks.filter(t=>skillCategory(t)===activeSkillCategory);

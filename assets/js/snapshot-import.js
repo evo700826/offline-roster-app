@@ -110,7 +110,8 @@ async function importSnapshotFile(){
     $('fileImportStatus').textContent='正在解壓 ZIP…';
     let files;try{files=window.fflate.unzipSync(new Uint8Array(await f.arrayBuffer()))}catch(e){throw Error('ZIP 解壓失敗：'+(e.message||String(e)))}
     const entries={};for(const [name,data] of Object.entries(files))entries[name]=data;
-    if(entries['modules/weekday/userdata/local_settings.db']){const manifest=JSON.parse(new TextDecoder().decode(entries['manifest.json']||new Uint8Array()));await importThreeInOneBackup(entries,manifest);return;}\n    if(entries['roster_backup.sqlite']){
+    if(entries['modules/weekday/userdata/local_settings.db']){const manifest=JSON.parse(new TextDecoder().decode(entries['manifest.json']||new Uint8Array()));await importThreeInOneBackup(entries,manifest);return;}
+    if(entries['roster_backup.sqlite']){
       if(!entries['manifest.json'])throw Error('Windows 完整備份缺少 manifest.json');
       let manifest;try{manifest=JSON.parse(new TextDecoder().decode(entries['manifest.json']))}catch(_){throw Error('Windows 完整備份 manifest.json 格式錯誤')}
       if(manifest.format!=='roster-local-backup'||Number(manifest.version)!==1)throw Error('這不是支援的 Windows 完整備份格式');

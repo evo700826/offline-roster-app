@@ -31,3 +31,7 @@
 #skillTaskList .skill-side-tab{position:relative;z-index:3;display:flex;flex:none;width:48px;height:72px;min-height:72px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 #skillTaskList .skill-category-content{grid-column:2;grid-row:1;min-width:0}
 @media(max-width:390px){#skillTaskList.skill-task-list{grid-template-columns:44px minmax(0,1fr)}#skillTaskList .skill-side-tabs{width:44px}#skillTaskList .skill-side-tab{width:44px;height:68px;min-height:68px}}
+
+/* v0.5.287：縮減技能名稱與人員下拉框間的空白，不更動字體、分類框或下拉框高度。 */
+#skillTaskList .skill-task-row{grid-template-columns:max-content minmax(0,1fr);column-gap:4px}
+#skillTaskList .skill-task-row label{white-space:nowrap}

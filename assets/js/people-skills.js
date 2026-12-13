@@ -57,3 +57,27 @@ function renderPeoplePanel(){
  $('peopleList').innerHTML=rows.length?rows.map(x=>{const name=typeof x==='string'?x:x.name,id=typeof x==='object'?(x.emp_id||''):'';return `<div class="row">${esc(id)}　<b>${esc(name)}</b></div>`}).join(''):'無符合人員';
  renderSkillPeople();
 }
+
+/* 手機技能新增：平日、週六、週日三個唯讀分頁。 */
+let activeSkillDay='weekday';
+const renderWeekdaySkillPeople=renderSkillPeople;
+function renderSkillPeople(){
+ const box=document.getElementById('skillTaskList');if(!box)return;
+ if(activeSkillDay==='weekday')renderWeekdaySkillPeople();
+ else{
+  const source=window.ROSTER_HOLIDAY_SKILLS||{};
+  const tasks=source[activeSkillDay]||{};
+  const labels=Object.keys(tasks);
+  box.innerHTML=labels.length?labels.map((task,i)=>{
+   const names=tasks[task]||[];
+   return '<div class="skill-task-row"><label for="holidaySkill_'+i+'">'+esc(task)+'</label><select id="holidaySkill_'+i+'" aria-label="'+esc(task)+'人員名單"><option value="">'+esc(task)+'（'+names.length+' 人）</option>'+names.map((name,j)=>'<option value="'+esc(name)+'">'+(j+1)+'. '+esc(name)+'</option>').join('')+'</select></div>';
+  }).join(''):'<div class="skill-empty">假日技能資料尚未載入</div>';
+ }
+ let nav=document.getElementById('skillDayTabs');
+ if(!nav){
+  nav=document.createElement('nav');nav.id='skillDayTabs';nav.className='skill-day-tabs';nav.setAttribute('aria-label','技能日期分類');
+  box.parentElement.insertBefore(nav,box);
+ }
+ nav.innerHTML=[['weekday','平日技能'],['saturday','週六技能'],['sunday','週日技能']].map(([key,label])=>'<button type="button" class="'+(activeSkillDay===key?'active':'')+'" data-skill-day="'+key+'">'+label+'</button>').join('');
+ nav.querySelectorAll('[data-skill-day]').forEach(btn=>btn.addEventListener('click',()=>{activeSkillDay=btn.dataset.skillDay;renderSkillPeople()}));
+}

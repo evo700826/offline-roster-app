@@ -80,6 +80,29 @@ async function convertWindowsFullBackup(zipFiles,manifest){
     return {snap,counts:{employees:employees.length,skills:skillRows.length,leaves:leaveEntries.length,fixed:fixedSlots.length,rotation:rotationDetails.length,schedule:scheduleCells.length,sheetCells:sheetMatrix.length,scheduleHistory:scheduleHistory.length,rosterDate}};
   }finally{db.close()}
 }
+async function importThreeInOneBackup(entries,manifest){
+ if(manifest.format!=='RosterSuiteThreeIndependentDataBackup'||Number(manifest.version)!==3)throw Error('不支援的三合一備份格式');
+ const required='modules/weekday/userdata/local_settings.db';
+ if(!entries[required])throw Error('三合一備份缺少平日資料庫');
+ const listed=Array.isArray(manifest.files)?manifest.files:[];
+ for(const item of listed){const path='modules/'+item.module+'/'+item.bucket+'/'+item.path,bytes=entries[path];if(!bytes)throw Error('備份缺少檔案：'+path);if(bytes.length!==item.size)throw Error('備份檔案大小不符：'+path);if(item.sha256){const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');if(hash!==item.sha256.toLowerCase())throw Error('備份 SHA-256 不符：'+path)}}
+ if(proposals.length)throw Error('手機仍有待回傳修改，請先回傳 Windows；為避免覆蓋，本次停止匯入');
+ const old=entries['roster_backup.sqlite'];entries['roster_backup.sqlite']=entries[required];
+ let converted;try{converted=await convertWindowsFullBackup(entries,{format:manifest.format,version:manifest.version,exported_at:manifest.created_at})}finally{if(old)entries['roster_backup.sqlite']=old;else delete entries['roster_backup.sqlite']}
+ const holiday=entries['modules/holiday/settings/技能表.xlsx']||entries['modules/holiday/data/skills.xlsx'];
+ if(holiday){const parsed=parseThreeInOneHolidaySkills(holiday);if(Object.keys(parsed.saturday).length||Object.keys(parsed.sunday).length)converted.snap.data.holiday_skills=parsed;}
+ converted.snap.data.backup_info.source='三合一系統全部匯出';
+ await acceptSnapshot(converted.snap);
+ const count=converted.counts;const note='三合一備份匯入成功：平日人員 '+count.employees+' 人、技能 '+count.skills+' 筆；週六 '+Object.keys(converted.snap.data.holiday_skills?.saturday||{}).length+' 班、週日 '+Object.keys(converted.snap.data.holiday_skills?.sunday||{}).length+' 班。值勤資料尚未開放手機編輯。';
+ $('fileImportStatus').textContent=note;alert(note);
+}
+function parseThreeInOneHolidaySkills(bytes){
+ const files=window.fflate.unzipSync(bytes),decoder=new TextDecoder(),read=path=>files[path]?new DOMParser().parseFromString(decoder.decode(files[path]),'application/xml'):null;
+ const shared=read('xl/sharedStrings.xml'),strings=shared?[...shared.getElementsByTagName('si')].map(el=>[...el.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+ const sheet=read('xl/worksheets/sheet1.xml'),out={saturday:{},sunday:{}};if(!sheet)return out;
+ for(const row of sheet.getElementsByTagName('row')){const cells=[...row.getElementsByTagName('c')].map(c=>{const v=c.getElementsByTagName('v')[0]?.textContent||'',inline=c.getElementsByTagName('is')[0];return c.getAttribute('t')==='s'?strings[Number(v)]||'':inline?inline.textContent:v});const task=String(cells[0]||'').trim();const type=task.startsWith('週六')?'saturday':task.startsWith('週日')?'sunday':null;if(!type)continue;const names=cells.slice(1).flatMap(v=>String(v||'').split(/[、,，\\n]/)).map(v=>v.trim()).filter(Boolean);out[type][task]=names;}
+ return out;
+}
 async function importSnapshotFile(){
   try{
     const f=$('snapshotFile').files[0];if(!f)throw Error('請先選擇 Email 附件 ZIP');
@@ -87,7 +110,7 @@ async function importSnapshotFile(){
     $('fileImportStatus').textContent='正在解壓 ZIP…';
     let files;try{files=window.fflate.unzipSync(new Uint8Array(await f.arrayBuffer()))}catch(e){throw Error('ZIP 解壓失敗：'+(e.message||String(e)))}
     const entries={};for(const [name,data] of Object.entries(files))entries[name]=data;
-    if(entries['roster_backup.sqlite']){
+    if(entries['modules/weekday/userdata/local_settings.db']){const manifest=JSON.parse(new TextDecoder().decode(entries['manifest.json']||new Uint8Array()));await importThreeInOneBackup(entries,manifest);return;}\n    if(entries['roster_backup.sqlite']){
       if(!entries['manifest.json'])throw Error('Windows 完整備份缺少 manifest.json');
       let manifest;try{manifest=JSON.parse(new TextDecoder().decode(entries['manifest.json']))}catch(_){throw Error('Windows 完整備份 manifest.json 格式錯誤')}
       if(manifest.format!=='roster-local-backup'||Number(manifest.version)!==1)throw Error('這不是支援的 Windows 完整備份格式');

@@ -25,27 +25,11 @@
 .skill-empty{padding:12px;color:var(--muted);font-size:13px}
 @media(max-width:390px){.skill-task-list{grid-template-columns:45px minmax(0,1fr);gap:6px}.skill-side-tabs{margin-left:-6px;gap:6px}.skill-side-tab{width:44px;height:68px;min-height:68px;font-size:13px;padding:7px 1px;border-radius:10px}.skill-task-row{grid-template-columns:minmax(48px,23%) minmax(0,1fr)}}
 
-/* v0.5.286：技能分類按鈕各自獨立可點擊，避免 sticky 遮罩與網格重疊。 */
-#skillTaskList.skill-task-list{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:8px}
-#skillTaskList .skill-side-tabs{position:relative;top:auto;z-index:2;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0;width:48px;min-width:0;grid-column:1;grid-row:1}
-#skillTaskList .skill-side-tab{position:relative;z-index:3;display:flex;flex:none;width:48px;height:72px;min-height:72px;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+/* 技能分類最終固定版：單欄、單行、可點擊；不再堆疊版本覆蓋規則。 */
+#skillTaskList.skill-task-list{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:8px;align-items:start}
+#skillTaskList .skill-side-tabs{position:relative;top:auto;z-index:2;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0;width:48px;min-width:48px;grid-column:1;grid-row:1}
+#skillTaskList .skill-side-tab{position:relative;z-index:3;display:flex;flex:none;align-items:center;justify-content:center;width:48px;min-width:48px;height:43px;min-height:43px;max-height:43px;margin:0;padding:1px 0;border-radius:7px;font-size:14px;line-height:1.2;letter-spacing:0;writing-mode:horizontal-tb;text-orientation:mixed;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 #skillTaskList .skill-category-content{grid-column:2;grid-row:1;min-width:0}
-@media(max-width:390px){#skillTaskList.skill-task-list{grid-template-columns:44px minmax(0,1fr)}#skillTaskList .skill-side-tabs{width:44px}#skillTaskList .skill-side-tab{width:44px;height:68px;min-height:68px}}
-
-/* v0.5.287：縮減技能名稱與人員下拉框間的空白，不更動字體、分類框或下拉框高度。 */
 #skillTaskList .skill-task-row{grid-template-columns:max-content minmax(0,1fr);column-gap:4px}
 #skillTaskList .skill-task-row label{white-space:nowrap}
-
-/* v0.5.288：保留 v0.5.287 名稱與下拉間距，並恢復左側分類框縮小 40%。 */
-#skillTaskList.skill-task-list{grid-template-columns:29px minmax(0,1fr);column-gap:8px}
-#skillTaskList .skill-side-tabs{width:29px;min-width:29px;gap:7px}
-#skillTaskList .skill-side-tab{width:29px;min-width:29px;height:43px;min-height:43px;max-height:43px;margin:0;padding:1px 0;border-radius:7px;font-size:14px;line-height:1.2;letter-spacing:2px}
-#skillTaskList .skill-task-row{grid-template-columns:max-content minmax(0,1fr);column-gap:4px}
-@media(max-width:390px){#skillTaskList.skill-task-list{grid-template-columns:27px minmax(0,1fr)}#skillTaskList .skill-side-tabs{width:27px;min-width:27px}#skillTaskList .skill-side-tab{width:27px;min-width:27px;height:41px;min-height:41px;max-height:41px;font-size:13px}}
-
-/* v0.5.289：分類框僅縮高度，保留足夠寬度讓「其他／週六／週日」單行顯示。 */
-#skillTaskList.skill-task-list{grid-template-columns:48px minmax(0,1fr);column-gap:8px}
-#skillTaskList .skill-side-tabs{width:48px;min-width:48px;gap:7px}
-#skillTaskList .skill-side-tab{width:48px;min-width:48px;height:43px;min-height:43px;max-height:43px;margin:0;padding:1px 0;border-radius:7px;font-size:14px;line-height:1.2;letter-spacing:0;white-space:nowrap;word-break:keep-all;overflow-wrap:normal}
-#skillTaskList .skill-task-row{grid-template-columns:max-content minmax(0,1fr);column-gap:4px}
-@media(max-width:390px){#skillTaskList.skill-task-list{grid-template-columns:48px minmax(0,1fr)}#skillTaskList .skill-side-tabs{width:48px;min-width:48px}#skillTaskList .skill-side-tab{width:48px;min-width:48px;height:43px;min-height:43px;max-height:43px;font-size:13px}}
+@media(max-width:390px){#skillTaskList.skill-task-list{grid-template-columns:48px minmax(0,1fr)}#skillTaskList .skill-side-tabs{width:48px;min-width:48px}#skillTaskList .skill-side-tab{width:48px;min-width:48px;height:43px;min-height:43px;max-height:43px;font-size:14px}}

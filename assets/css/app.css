@@ -35,3 +35,10 @@
 /* v0.5.287：縮減技能名稱與人員下拉框間的空白，不更動字體、分類框或下拉框高度。 */
 #skillTaskList .skill-task-row{grid-template-columns:max-content minmax(0,1fr);column-gap:4px}
 #skillTaskList .skill-task-row label{white-space:nowrap}
+
+/* v0.5.288：保留 v0.5.287 名稱與下拉間距，並恢復左側分類框縮小 40%。 */
+#skillTaskList.skill-task-list{grid-template-columns:29px minmax(0,1fr);column-gap:8px}
+#skillTaskList .skill-side-tabs{width:29px;min-width:29px;gap:7px}
+#skillTaskList .skill-side-tab{width:29px;min-width:29px;height:43px;min-height:43px;max-height:43px;margin:0;padding:1px 0;border-radius:7px;font-size:14px;line-height:1.2;letter-spacing:2px}
+#skillTaskList .skill-task-row{grid-template-columns:max-content minmax(0,1fr);column-gap:4px}
+@media(max-width:390px){#skillTaskList.skill-task-list{grid-template-columns:27px minmax(0,1fr)}#skillTaskList .skill-side-tabs{width:27px;min-width:27px}#skillTaskList .skill-side-tab{width:27px;min-width:27px;height:41px;min-height:41px;max-height:41px;font-size:13px}}

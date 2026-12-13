@@ -36,7 +36,7 @@ let activeSkillCategory='市';
 function orderedSkillTasks(){return [...new Set(normalizedSkillRows().map(skillTask))].sort((a,b)=>SKILL_CATEGORY_ORDER.indexOf(skillCategory(a))-SKILL_CATEGORY_ORDER.indexOf(skillCategory(b))||a.localeCompare(b,'zh-Hant',{numeric:true}))}
 function skillEmployeeLabel(x,index){const name=skillName(x),emp=employees().find(e=>(typeof e==='string'?e:e.name)===name);const id=(typeof emp==='object'&&emp?emp.emp_id:'')||x.emp_id||x.employee_id||'';const rank=x.rank??x.priority??x.order??x.sequence??(index+1);return `${id?String(id)+'　':''}${name}`}
 function renderSkillOptions(){renderSkillPeople()}
-function renderSkillPeople(){
+function renderWeekdaySkillPeople(){
  const box=$('skillTaskList');if(!box)return;
  const rows=normalizedSkillRows(),tasks=orderedSkillTasks();
  if(!rows.length){box.innerHTML='<div class="skill-empty">尚未匯入有效的技能順位資料（請重新匯入 Windows 完整備份或班表資料）</div>';return}
@@ -60,7 +60,6 @@ function renderPeoplePanel(){
 
 /* 手機技能新增：平日、週六、週日三個唯讀分頁。 */
 let activeSkillDay='weekday';
-const renderWeekdaySkillPeople=renderSkillPeople;
 function renderSkillPeople(){
  const box=document.getElementById('skillTaskList');if(!box)return;
  if(activeSkillDay==='weekday')renderWeekdaySkillPeople();
